@@ -32,6 +32,7 @@ import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.MediaType;
+import org.apache.commons.codec.binary.Hex;
 import org.apache.logging.log4j.LogManager;
 import gov.usdot.cv.msg.builder.util.J2735TIMHelper;
 import org.apache.logging.log4j.Logger;
@@ -123,20 +124,22 @@ public class TravelerInformationBuilder {
 				case TIM:
 					semiMsg = new TravelerInformationMessage();
 					ti = buildTravelerInformation(travInputData);
-					String hexStringFull = J2735TIMHelper.getHexString(ti);
+					byte[] timFrame = J2735TIMHelper.getBytes(ti);
+					String hexStringFull = Hex.encodeHexString(timFrame);
 					// Strip MessageFrame header to extract TIM payload as the Header length varies due to ASN.1 length encoding:
 					// short-form (≤127 bytes or < 0x80) uses 3 bytes → offset 6 hex chars, 
 					// long-form (≥128 bytes or > 0x80) uses an extra length byte → offset 8.
 					int firstLenByte = Integer.parseInt(hexStringFull.substring(4, 6), 16);
 					int offset = (firstLenByte < 0x80) ? 6 : 8;
 					hexString = hexStringFull.substring(offset);
-					readableString = J2735TIMHelper.getReadableTIM(ti);
+					readableString = J2735TIMHelper.getReadableTIM(timFrame);
 					break;
 				case FramePlusTIM:
 					semiMsg = new TravelerInformationMessage();
 					ti = buildTravelerInformation(travInputData);
-					hexString = J2735TIMHelper.getHexString(ti);
-					readableString = J2735TIMHelper.getReadbaleTIMplusFrame(ti);
+					byte[] framePlusTim = J2735TIMHelper.getBytes(ti);
+					hexString = Hex.encodeHexString(framePlusTim);
+					readableString = J2735TIMHelper.getReadbaleTIMplusFrame(framePlusTim);
 					break;
 			}
 

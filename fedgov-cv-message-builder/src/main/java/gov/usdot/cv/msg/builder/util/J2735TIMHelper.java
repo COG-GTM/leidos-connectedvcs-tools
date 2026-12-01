@@ -73,14 +73,17 @@ public class J2735TIMHelper {
     }
 
     public static String getHexString(TravelerInformation message) {
-        byte[] bytes = getBytes(message);
-        return Hex.encodeHexString(bytes);
+        return Hex.encodeHexString(getBytes(message));
     }
 
     public static String getReadbaleTIMplusFrame(TravelerInformation message) {
+        return getReadbaleTIMplusFrame(getBytes(message));
+    }
+
+    public static String getReadbaleTIMplusFrame(byte[] encodedFrame) {
         try {
             TIMValidator validator = new TIMValidator();
-            String decodedMessage = validator.validateTIM(getBytes(message));
+            String decodedMessage = validator.validateTIM(encodedFrame);
             return decodedMessage;
         } catch (SemiValidatorException e) {
             throw new RuntimeException("Failed to decode TIM message: " + e.getMessage(), e);
@@ -88,7 +91,11 @@ public class J2735TIMHelper {
     }
 
     public static String getReadableTIM(TravelerInformation message) {
-        String decoded = getReadbaleTIMplusFrame(message);
+        return getReadableTIM(getBytes(message));
+    }
+
+    public static String getReadableTIM(byte[] encodedFrame) {
+        String decoded = getReadbaleTIMplusFrame(encodedFrame);
 
         // Finding the location TIM payload begins
         final String TIM_START = "TravelerInformation ::= {";
